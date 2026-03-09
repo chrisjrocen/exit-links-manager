@@ -43,7 +43,7 @@
      * @returns {boolean} True if external, false otherwise
      */
     function isExternalUrl(url) {
-        if (!url || url.startsWith('#') || url.startsWith('/')) {
+        if (!url || url.startsWith('#') || (url.startsWith('/') && !url.startsWith('//'))) {
             return false;
         }
 
