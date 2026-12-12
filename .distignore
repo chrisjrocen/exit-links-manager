@@ -1,0 +1,16 @@
+# Files that live in GitHub but must not be shipped to WordPress.org
+/.git
+/.github
+/.wordpress-org
+/.gitignore
+/.gitattributes
+/.distignore
+.DS_Store
+/phpcs.xml
+/README.md
+/plan.MD
+/node_modules
+/composer.json
+/composer.lock
+/package.json
+/package-lock.json

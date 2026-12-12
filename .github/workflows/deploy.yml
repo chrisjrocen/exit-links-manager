@@ -1,0 +1,125 @@
+name: Deploy to WordPress.org
+
+# Triggers
+#  - Push a version tag (git tag v1.1.0 && git push origin v1.1.0), or publish a
+#    GitHub Release (GitHub creates the tag, which fires this same workflow).
+#  - Or run it by hand from the Actions tab.
+#
+# SAFETY: it stays in DRY-RUN mode (no commit to WordPress.org SVN) until you set the
+# repository variable WPORG_DEPLOY_LIVE to "true"
+# (Settings > Secrets and variables > Actions > Variables).
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wporg-deploy
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Preflight checks
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that all version numbers agree
+        id: ver
+        run: |
+          set -euo pipefail
+          HEADER=$(grep -m1 -E '^[[:space:]]*\*[[:space:]]*Version:' exit-links-manager.php | sed -E 's/.*Version:[[:space:]]*//' | tr -d '[:space:]')
+          CONST=$(grep -m1 "EXIT_LINKS_MANAGER_VERSION'" exit-links-manager.php | sed -E "s/.*,[[:space:]]*'([^']+)'.*/\1/")
+          STABLE=$(grep -m1 -iE '^Stable tag:' readme.txt | sed -E 's/^[^:]*:[[:space:]]*//' | tr -d '[:space:]')
+          echo "Plugin header : $HEADER"
+          echo "PHP constant  : $CONST"
+          echo "readme.txt    : $STABLE"
+          fail=0
+          [ "$HEADER" = "$CONST" ]  || { echo "::error::Plugin header version ($HEADER) differs from EXIT_LINKS_MANAGER_VERSION ($CONST)"; fail=1; }
+          [ "$HEADER" = "$STABLE" ] || { echo "::error::Plugin header version ($HEADER) differs from readme.txt Stable tag ($STABLE)"; fail=1; }
+          grep -q "^= ${HEADER} =" readme.txt || { echo "::error::readme.txt has no '= ${HEADER} =' changelog entry"; fail=1; }
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME#v}"
+            echo "Git tag       : $TAG"
+            [ "$HEADER" = "$TAG" ] || { echo "::error::Git tag ($TAG) differs from plugin version ($HEADER)"; fail=1; }
+          fi
+          [ "$fail" = "0" ] || exit 1
+          echo "version=$HEADER" >> "$GITHUB_OUTPUT"
+
+      - name: Check readme.txt / README.txt case clash
+        run: |
+          if git ls-files | grep -ix 'readme.txt' | sort -u | wc -l | grep -qv '^1$'; then
+            echo "::error::Both README.txt and readme.txt are tracked; keep only readme.txt"; exit 1
+          fi
+
+  lint:
+    name: PHP lint (${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        php: ['8.1', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Lint every PHP file
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+
+  deploy:
+    name: Deploy
+    needs: [preflight, lint]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # needed to attach the ZIP to the GitHub Release
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Mode
+        run: |
+          if [ "${{ vars.WPORG_DEPLOY_LIVE }}" = "true" ]; then
+            echo "::warning::LIVE deploy: this WILL commit ${{ needs.preflight.outputs.version }} to WordPress.org SVN"
+          else
+            echo "::notice::DRY RUN: nothing will be committed to WordPress.org (set repo variable WPORG_DEPLOY_LIVE=true to go live)"
+          fi
+
+      - name: WordPress plugin deploy
+        id: deploy
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        with:
+          generate-zip: true
+          dry-run: ${{ vars.WPORG_DEPLOY_LIVE != 'true' }}
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: exit-links-manager
+          VERSION: ${{ needs.preflight.outputs.version }}
+
+      # Always keep the ZIP as a build artifact: in a dry run this is exactly what would ship.
+      - name: Upload ZIP as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: exit-links-manager-${{ needs.preflight.outputs.version }}
+          path: ${{ steps.deploy.outputs.zip-path }}
+
+      # Live tag runs only: create the GitHub Release if you haven't, otherwise just add the ZIP to it.
+      - name: Attach ZIP to GitHub Release
+        if: vars.WPORG_DEPLOY_LIVE == 'true' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZIP_PATH: ${{ steps.deploy.outputs.zip-path }}
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$ZIP_PATH" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$ZIP_PATH" --title "$GITHUB_REF_NAME" --generate-notes
+          fi
