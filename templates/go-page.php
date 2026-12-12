@@ -38,16 +38,16 @@ get_header();
 
 	<div>
 		<a href="<?php echo esc_url( $elm_external_url ); ?>" class="continue-button" id="continue-btn"
-			data-exit-links-processed="true">
+			rel="noopener noreferrer nofollow" data-exit-links-processed="true">
 			<?php esc_html_e( 'Continue to External Site', 'exit-links-manager' ); ?>
 		</a>
-		<a onclick="window.close()" class="cancel-button">
+		<button type="button" class="cancel-button" onclick="if (window.opener || window.history.length <= 1) { window.close(); } else { window.history.back(); }">
 			<?php esc_html_e( 'Go Back', 'exit-links-manager' ); ?>
-		</a>
+		</button>
 	</div>
 
 	<div class="site-info">
-		<p><?php bloginfo( 'name' ); ?> - <?php esc_html_e( 'External Link Redirect', 'exit-links-manager' ); ?></p>
+		<p><?php echo esc_html( get_bloginfo( 'name' ) ); ?> - <?php esc_html_e( 'External Link Redirect', 'exit-links-manager' ); ?></p>
 	</div>
 </div>
 
