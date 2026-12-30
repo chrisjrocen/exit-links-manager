@@ -63,7 +63,7 @@ class Exit_Links_Manager_Content_Filter {
 			'exitLinksManager',
 			array(
 				'siteUrl'    => home_url(),
-				'leavingUrl' => home_url( '/leaving' ),
+				'leavingUrl' => get_option( 'permalink_structure' ) ? home_url( '/leaving' ) : home_url( '/?leaving_page=1' ),
 			)
 		);
 	}
@@ -102,16 +102,12 @@ class Exit_Links_Manager_Content_Filter {
 	 */
 	public function handle_leaving_page() {
 		if ( get_query_var( 'leaving_page' ) ) {
-			// Check if we have a URL parameter.
-			$encoded_url = filter_input( INPUT_GET, 'url', FILTER_SANITIZE_URL );
-			$encoded_url = $encoded_url ? sanitize_text_field( wp_unslash( $encoded_url ) ) : '';
-
-			if ( empty( $encoded_url ) ) {
+			if ( empty( $_GET['url'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public page, no state change.
 				wp_die( esc_html__( 'No URL provided.', 'exit-links-manager' ) );
 			}
 
-			$external_url = urldecode( $encoded_url );
-			if ( ! filter_var( $external_url, FILTER_VALIDATE_URL ) ) {
+			$external_url = self::get_requested_url();
+			if ( ! $external_url ) {
 				wp_die( esc_html__( 'Invalid URL provided.', 'exit-links-manager' ) );
 			}
 
@@ -121,12 +117,35 @@ class Exit_Links_Manager_Content_Filter {
 	}
 
 	/**
+	 * Get the external URL requested on the leaving page.
+	 *
+	 * @return string The validated URL, or an empty string if it is missing or invalid.
+	 */
+	public static function get_requested_url() {
+		// PHP has already URL-decoded the parameter; decoding it again would corrupt the destination.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public page, no state change.
+		$url = isset( $_GET['url'] ) && is_string( $_GET['url'] ) ? esc_url_raw( wp_unslash( $_GET['url'] ), array( 'http', 'https' ) ) : '';
+
+		if ( str_starts_with( $url, '//' ) ) {
+			$url = 'https:' . $url;
+		}
+
+		return filter_var( $url, FILTER_VALIDATE_URL ) ? $url : '';
+	}
+
+	/**
 	 * Load the page template for the leaving page.
 	 */
 	private function load_page_template() {
 		global $post;
 
 		$leaving_page = get_page_by_path( 'leaving' );
+
+		// Re-create the page if it has been deleted.
+		if ( ! $leaving_page ) {
+			Exit_Links_Manager::get_instance()->create_leaving_page();
+			$leaving_page = get_page_by_path( 'leaving' );
+		}
 
 		if ( ! $leaving_page ) {
 			wp_die( esc_html__( 'Leaving page not found.', 'exit-links-manager' ) );
