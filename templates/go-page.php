@@ -10,11 +10,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$elm_encoded_url  = filter_input( INPUT_GET, 'url', FILTER_SANITIZE_URL );
-$elm_encoded_url  = $elm_encoded_url ? sanitize_text_field( wp_unslash( $elm_encoded_url ) ) : '';
-$elm_external_url = urldecode( $elm_encoded_url );
+$elm_external_url = Exit_Links_Manager_Content_Filter::get_requested_url();
 
-if ( empty( $elm_external_url ) || ! filter_var( $elm_external_url, FILTER_VALIDATE_URL ) ) {
+if ( ! $elm_external_url ) {
 	wp_die( esc_html__( 'Invalid URL provided.', 'exit-links-manager' ) );
 }
 

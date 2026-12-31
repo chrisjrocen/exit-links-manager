@@ -4,8 +4,8 @@ Contributors:      ocenchris, successfulsebunya, mikiflavor
 Donate link:       https://buymeacoffee.com/ocenchris
 Tags:              external links, exit warning, link redirect, outbound links, link manager
 Requires at least: 6.7
-Tested up to:      7.0
-Stable tag:        1.1.0
+Tested up to:      7.2
+Stable tag:        1.1.1
 Requires PHP:      8.1
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -50,7 +50,7 @@ Exit Links Manager is a lightweight WordPress plugin that intercepts clicks on e
 
 **Uninstalling:**
 
-When you delete the plugin (not just deactivate), it will clean up after itself by removing the `leaving` page and any stored options.
+When you delete the plugin (not just deactivate), it will clean up after itself by removing the `leaving` page it created (unless you have edited that page) and any stored options.
 
 == Frequently Asked Questions ==
 
@@ -68,7 +68,7 @@ The plugin will automatically re-create the page when it is needed. Your site wi
 
 = Does it work with page builders like Elementor or Divi? =
 
-Yes. The plugin uses a MutationObserver to detect links added dynamically to the page, so it works with any page builder or plugin that injects content after the initial page load.
+Yes. The plugin listens for clicks on the whole page, so links added after the initial page load are covered too, whichever page builder or plugin adds them.
 
 = Will it slow down my site? =
 
@@ -97,6 +97,14 @@ Yes. All user-facing strings use WordPress i18n functions and the `exit-links-ma
 
 == Changelog ==
 
+= 1.1.1 =
+* Fixed: External links in menus, headers and footers now show the warning page.
+* Fixed: Protocol-relative links (`//example.com`) no longer lead to an "Invalid URL" error.
+* Fixed: Destination URLs containing encoded characters (such as `%20` or `%2B`) are no longer altered.
+* Fixed: The "Leaving Site" page is re-created if it has been deleted.
+* Fixed: The warning page now works with plain permalinks.
+* Fixed: Deleting the plugin now removes the "Leaving Site" page it created.
+
 = 1.1.0 =
 * Fixed: Infinite redirect loop on the leaving page.
 * Security: Fixed protocol-relative URL bypass — links like `//external.com` are now correctly intercepted.
@@ -113,6 +121,9 @@ Yes. All user-facing strings use WordPress i18n functions and the `exit-links-ma
 * MutationObserver support for dynamically loaded content.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Fixes external links in menus and footers being missed, broken destination URLs, and uninstall cleanup. Recommended for all users.
 
 = 1.1.0 =
 Security and compatibility update. Fixes a bypass where protocol-relative URLs were not intercepted, adds security attributes to outbound links, and resolves a global CSS leak. Recommended for all users.
