@@ -30,6 +30,7 @@ class Exit_Links_Manager_Content_Filter {
 		add_action( 'template_redirect', array( $this, 'handle_leaving_page' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_styles' ) );
 		add_action( 'init', array( $this, 'maybe_flush_rewrite_rules' ), 1 );
+		add_filter( 'get_pages', array( $this, 'hide_leaving_page' ) );
 	}
 
 	/**
@@ -96,6 +97,29 @@ class Exit_Links_Manager_Content_Filter {
 	public function add_query_vars( $vars ) {
 		$vars[] = 'leaving_page';
 		return $vars;
+	}
+
+	/**
+	 * Hide the leaving page from automatic page lists and menus on the front end.
+	 *
+	 * The page only works with a destination URL, so a menu link to it leads to an error.
+	 *
+	 * @param WP_Post[] $pages Pages to list.
+	 * @return WP_Post[] Pages without the leaving page.
+	 */
+	public function hide_leaving_page( $pages ) {
+		if ( is_admin() ) {
+			return $pages;
+		}
+
+		return array_values(
+			array_filter(
+				$pages,
+				function ( $page ) {
+					return 'leaving' !== $page->post_name || $page->post_parent;
+				}
+			)
+		);
 	}
 
 	/**

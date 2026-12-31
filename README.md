@@ -6,7 +6,7 @@ Warn visitors before they leave your site. Exit Links Manager automatically dete
 **Tags:** external links, exit warning, link redirect, outbound links, link manager
 **Requires at least:** 6.7
 **Tested up to:** 7.2
-**Stable tag:** 1.2.0
+**Stable tag:** 1.2.1
 **Requires PHP:** 8.1
 **License:** GPLv2 or later
 **License URI:** [https://www.gnu.org/licenses/gpl-2.0.html](https://www.gnu.org/licenses/gpl-2.0.html)
@@ -32,12 +32,13 @@ The warning page inherits your theme's header and footer, so it looks like a nat
 
 ## Screenshots
 
-> **Note to contributors:** The following screenshots need to be captured and added to the `/assets` directory (for WordPress.org) or the repository root.
+**The warning page**
 
-1. **Warning page** — The interstitial page displayed when a visitor clicks an external link.
-   <!-- TODO: Add screenshot-1.png -->
-2. **External link in content** — An external link on a post before being clicked.
-   <!-- TODO: Add screenshot-2.png -->
+![Warning page](.wordpress-org/screenshot-1.png)
+
+**The settings page**
+
+![Settings page](.wordpress-org/screenshot-2.png)
 
 ## Installation
 
@@ -93,6 +94,11 @@ Yes. Add their domains to **Trusted domains** under **Settings > Exit Links Mana
 Yes. As of v1.1.0, protocol-relative URLs (like `//example.com`) are correctly detected and intercepted.
 
 ## Changelog
+
+### 1.2.1
+
+- **Fixed:** The "Leaving Site" page no longer appears in automatic page menus.
+- **Updated:** Plugin description and screenshots.
 
 ### 1.2.0
 
