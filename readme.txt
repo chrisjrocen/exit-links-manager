@@ -1,6 +1,6 @@
 === Exit Links Manager ===
 
-Contributors:      ocenchris, successfulsebunya, mikiflavor
+Contributors:      ocenchris, mosescursor, mikiflavor
 Donate link:       https://buymeacoffee.com/ocenchris
 Tags:              external links, exit warning, link redirect, outbound links, link manager
 Requires at least: 6.7
@@ -107,6 +107,7 @@ Yes. All user-facing strings use WordPress i18n functions and the `exit-links-ma
 * Added: Settings page under Settings > Exit Links Manager.
 * Added: Change the page title, warning text and button labels on the warning page.
 * Added: List trusted domains whose links open without the warning.
+* Fixed: The warning page now shows the theme's own header and footer on block themes.
 * Security: The external site can no longer control the tab the visitor came from.
 
 = 1.1.1 =

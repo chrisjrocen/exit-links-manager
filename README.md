@@ -2,7 +2,7 @@
 
 Warn visitors before they leave your site. Exit Links Manager automatically detects external links and displays a branded warning page, giving users the choice to continue or go back.
 
-**Contributors:** ocenchris, successfulsebunya, mikiflavor
+**Contributors:** ocenchris, mosescursor, mikiflavor
 **Tags:** external links, exit warning, link redirect, outbound links, link manager
 **Requires at least:** 6.7
 **Tested up to:** 7.2
@@ -99,6 +99,7 @@ Yes. As of v1.1.0, protocol-relative URLs (like `//example.com`) are correctly d
 - **Added:** Settings page under Settings > Exit Links Manager.
 - **Added:** Change the page title, warning text and button labels on the warning page.
 - **Added:** List trusted domains whose links open without the warning.
+- **Fixed:** The warning page now shows the theme's own header and footer on block themes.
 - **Security:** The external site can no longer control the tab the visitor came from.
 
 ### 1.1.1

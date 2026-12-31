@@ -143,6 +143,20 @@ class Exit_Links_Manager_Content_Filter {
 	}
 
 	/**
+	 * Render a block theme's header or footer template part.
+	 *
+	 * @param string $area Template part slug, "header" or "footer".
+	 * @return string The rendered HTML, or an empty string if the theme does not have the part.
+	 */
+	public static function render_template_part( $area ) {
+		if ( ! get_block_template( get_stylesheet() . '//' . $area, 'wp_template_part' ) ) {
+			return '';
+		}
+
+		return do_blocks( sprintf( '<!-- wp:template-part {"slug":"%1$s","tagName":"%1$s"} /-->', $area ) );
+	}
+
+	/**
 	 * Load the page template for the leaving page.
 	 */
 	private function load_page_template() {
