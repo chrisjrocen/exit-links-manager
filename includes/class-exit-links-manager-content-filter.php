@@ -62,8 +62,9 @@ class Exit_Links_Manager_Content_Filter {
 			'exit-links-manager-script',
 			'exitLinksManager',
 			array(
-				'siteUrl'    => home_url(),
-				'leavingUrl' => get_option( 'permalink_structure' ) ? home_url( '/leaving' ) : home_url( '/?leaving_page=1' ),
+				'siteUrl'        => home_url(),
+				'leavingUrl'     => get_option( 'permalink_structure' ) ? home_url( '/leaving' ) : home_url( '/?leaving_page=1' ),
+				'trustedDomains' => Exit_Links_Manager_Settings::get_trusted_domains(),
 			)
 		);
 	}
@@ -111,6 +112,14 @@ class Exit_Links_Manager_Content_Filter {
 				wp_die( esc_html__( 'Invalid URL provided.', 'exit-links-manager' ) );
 			}
 
+			add_filter(
+				'document_title_parts',
+				function ( $parts ) {
+					$parts['title'] = Exit_Links_Manager_Settings::get_text( 'page_title' );
+					return $parts;
+				}
+			);
+
 			$this->load_page_template();
 			exit;
 		}
@@ -131,6 +140,20 @@ class Exit_Links_Manager_Content_Filter {
 		}
 
 		return filter_var( $url, FILTER_VALIDATE_URL ) ? $url : '';
+	}
+
+	/**
+	 * Render a block theme's header or footer template part.
+	 *
+	 * @param string $area Template part slug, "header" or "footer".
+	 * @return string The rendered HTML, or an empty string if the theme does not have the part.
+	 */
+	public static function render_template_part( $area ) {
+		if ( ! get_block_template( get_stylesheet() . '//' . $area, 'wp_template_part' ) ) {
+			return '';
+		}
+
+		return do_blocks( sprintf( '<!-- wp:template-part {"slug":"%1$s","tagName":"%1$s"} /-->', $area ) );
 	}
 
 	/**

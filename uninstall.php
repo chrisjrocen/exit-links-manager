@@ -13,6 +13,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  * Remove the leaving page and stored data from the current site.
  */
 function exit_links_manager_uninstall_site() {
+	delete_option( 'exit_links_manager_settings' );
 	delete_transient( 'exit_links_manager_flush_rewrite_rules' );
 
 	$leaving_page = get_page_by_path( 'leaving' );
