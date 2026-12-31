@@ -5,7 +5,7 @@ Donate link:       https://buymeacoffee.com/ocenchris
 Tags:              external links, exit warning, link redirect, outbound links, link manager
 Requires at least: 6.7
 Tested up to:      7.2
-Stable tag:        1.1.1
+Stable tag:        1.2.0
 Requires PHP:      8.1
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -34,6 +34,8 @@ Exit Links Manager is a lightweight WordPress plugin that intercepts clicks on e
 * Works with dynamically loaded content (AJAX, Gutenberg blocks, page builders).
 * Clean, responsive warning page that inherits your theme's header and footer.
 * Zero configuration required — activate and it works out of the box.
+* Customisable page title, warning text and button labels.
+* Trusted domains list for links that should skip the warning.
 * Lightweight — no jQuery dependency, pure vanilla JavaScript.
 * Translation-ready with full i18n support.
 
@@ -56,11 +58,11 @@ When you delete the plugin (not just deactivate), it will clean up after itself 
 
 = Does this plugin require any configuration? =
 
-No. It works immediately after activation with sensible defaults. A future release will add an admin settings page for customisation.
+No. It works immediately after activation with sensible defaults. To change the warning page or add trusted domains, go to **Settings > Exit Links Manager**.
 
 = Which links are intercepted? =
 
-Only links pointing to a different domain than your site. Internal links, anchor links (`#`), `mailto:`, and `tel:` links are all ignored.
+Only links pointing to a different domain than your site, except the trusted domains you list. Internal links, anchor links (`#`), `mailto:`, and `tel:` links are all ignored.
 
 = What happens if I delete the "Leaving Site" page? =
 
@@ -80,7 +82,11 @@ Yes. The JavaScript runs client-side, so it works with all major caching plugins
 
 = Can I customise the warning page text? =
 
-Not yet in this version. Customisable warning text, button labels, and page title will be available in a future release (v1.2.0).
+Yes. Go to **Settings > Exit Links Manager** to change the page title, warning text and button labels. Leave a field empty to use the default text.
+
+= Can some links skip the warning? =
+
+Yes. Add their domains to **Trusted domains** under **Settings > Exit Links Manager**, one per line. Subdomains are included. If you use a caching plugin, clear its cache after changing the list.
 
 = Does it handle protocol-relative URLs like //example.com? =
 
@@ -96,6 +102,12 @@ Yes. All user-facing strings use WordPress i18n functions and the `exit-links-ma
 2. Example of an external link on a post before being clicked.
 
 == Changelog ==
+
+= 1.2.0 =
+* Added: Settings page under Settings > Exit Links Manager.
+* Added: Change the page title, warning text and button labels on the warning page.
+* Added: List trusted domains whose links open without the warning.
+* Security: The external site can no longer control the tab the visitor came from.
 
 = 1.1.1 =
 * Fixed: External links in menus, headers and footers now show the warning page.
@@ -121,6 +133,9 @@ Yes. All user-facing strings use WordPress i18n functions and the `exit-links-ma
 * MutationObserver support for dynamically loaded content.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Adds a settings page: customise the warning page text and list trusted domains that skip the warning.
 
 = 1.1.1 =
 Fixes external links in menus and footers being missed, broken destination URLs, and uninstall cleanup. Recommended for all users.

@@ -62,8 +62,9 @@ class Exit_Links_Manager_Content_Filter {
 			'exit-links-manager-script',
 			'exitLinksManager',
 			array(
-				'siteUrl'    => home_url(),
-				'leavingUrl' => get_option( 'permalink_structure' ) ? home_url( '/leaving' ) : home_url( '/?leaving_page=1' ),
+				'siteUrl'        => home_url(),
+				'leavingUrl'     => get_option( 'permalink_structure' ) ? home_url( '/leaving' ) : home_url( '/?leaving_page=1' ),
+				'trustedDomains' => Exit_Links_Manager_Settings::get_trusted_domains(),
 			)
 		);
 	}
@@ -110,6 +111,14 @@ class Exit_Links_Manager_Content_Filter {
 			if ( ! $external_url ) {
 				wp_die( esc_html__( 'Invalid URL provided.', 'exit-links-manager' ) );
 			}
+
+			add_filter(
+				'document_title_parts',
+				function ( $parts ) {
+					$parts['title'] = Exit_Links_Manager_Settings::get_text( 'page_title' );
+					return $parts;
+				}
+			);
 
 			$this->load_page_template();
 			exit;

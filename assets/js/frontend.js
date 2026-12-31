@@ -8,7 +8,8 @@
 
     const config = {
         siteUrl: exitLinksManager.siteUrl,
-        leavingUrl: exitLinksManager.leavingUrl
+        leavingUrl: exitLinksManager.leavingUrl,
+        trustedDomains: exitLinksManager.trustedDomains
     };
 
     /**
@@ -23,7 +24,16 @@
     const siteHost = normaliseHost(new URL(config.siteUrl, window.location.href).hostname);
 
     /**
-     * Get the absolute URL of a link if it points to another domain
+     * Check if a host is a trusted domain or one of its subdomains
+     * @param {string} host - The normalised hostname to check
+     * @returns {boolean} True if links to the host skip the warning
+     */
+    function isTrusted(host) {
+        return config.trustedDomains.some(domain => host === domain || host.endsWith('.' + domain));
+    }
+
+    /**
+     * Get the absolute URL of a link if it needs the warning page
      * @param {Element} link - The link to check
      * @returns {string} The absolute external URL, or an empty string
      */
@@ -41,7 +51,9 @@
             return '';
         }
 
-        return normaliseHost(url.hostname) === siteHost ? '' : url.href;
+        const host = normaliseHost(url.hostname);
+
+        return host === siteHost || isTrusted(host) ? '' : url.href;
     }
 
     /**
