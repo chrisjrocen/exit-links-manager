@@ -5,39 +5,44 @@ Donate link:       https://buymeacoffee.com/ocenchris
 Tags:              external links, exit warning, link redirect, outbound links, link manager
 Requires at least: 6.7
 Tested up to:      7.2
-Stable tag:        1.2.0
+Stable tag:        1.2.1
 Requires PHP:      8.1
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
-Warn visitors before they leave your site. Exit Links Manager automatically detects external links and displays a branded warning page, giving users the choice to continue or go back.
+Show a warning page before visitors follow external links. Set your own text and button labels, and list trusted domains that skip it.
 
 == Description ==
 
-Exit Links Manager is a lightweight WordPress plugin that intercepts clicks on external (outbound) links across your entire site and routes visitors through a customisable warning page before they leave.
+Exit Links Manager shows visitors a warning page before they follow a link to another website. They see which domain they are about to visit, then choose to continue or go back.
 
-**How it works:**
+It works as soon as you activate it. There is nothing to add to your links or content.
 
-1. When a visitor clicks any link that points to a different domain, the plugin intercepts the click.
-2. A "You are leaving our website" warning page is displayed, showing the destination domain.
-3. The visitor can choose to continue to the external site or go back to your site.
+= What you can change =
 
-**Why use an exit warning page?**
+Go to **Settings > Exit Links Manager** to set:
 
-* **Transparency** — Let visitors know they are leaving your site and entering a third-party domain.
-* **Liability protection** — Display a disclaimer that your site is not responsible for external content.
-* **User trust** — Give visitors control over their browsing experience.
+* The page title and warning text, for example your own legal disclaimer.
+* The labels of the "Continue" and "Go Back" buttons.
+* Trusted domains, such as your shop or a partner site. Links to them, including their subdomains, open without a warning.
 
-**Key features:**
+= What it covers =
 
-* Automatic detection of external links across all posts, pages, and custom post types.
-* Works with dynamically loaded content (AJAX, Gutenberg blocks, page builders).
-* Clean, responsive warning page that inherits your theme's header and footer.
-* Zero configuration required — activate and it works out of the box.
-* Customisable page title, warning text and button labels.
-* Trusted domains list for links that should skip the warning.
-* Lightweight — no jQuery dependency, pure vanilla JavaScript.
-* Translation-ready with full i18n support.
+* External links anywhere on the page: content, menus, headers, footers and widgets.
+* Links added after the page loads, for example by page builders or AJAX.
+* Classic themes and block themes. The warning page uses your theme's header and footer.
+
+Internal links, anchor links, `mailto:` and `tel:` links work as usual.
+
+= Who it is for =
+
+* Organisations that need a disclaimer before visitors reach third-party content.
+* Schools, health and public service sites that want visitors to know when they leave.
+* News sites and blogs that link out often.
+
+= Lightweight =
+
+The plugin loads one small JavaScript file and one small CSS file, with no jQuery. It is ready for translation.
 
 == Installation ==
 
@@ -98,10 +103,14 @@ Yes. All user-facing strings use WordPress i18n functions and the `exit-links-ma
 
 == Screenshots ==
 
-1. The warning page displayed when a visitor clicks an external link.
-2. Example of an external link on a post before being clicked.
+1. The warning page, with the header and footer of the active theme.
+2. The settings page, where you set the texts and trusted domains.
 
 == Changelog ==
+
+= 1.2.1 =
+* Fixed: The "Leaving Site" page no longer appears in automatic page menus.
+* Updated: Plugin description and screenshots.
 
 = 1.2.0 =
 * Added: Settings page under Settings > Exit Links Manager.
@@ -134,6 +143,9 @@ Yes. All user-facing strings use WordPress i18n functions and the `exit-links-ma
 * MutationObserver support for dynamically loaded content.
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Hides the "Leaving Site" page from automatic page menus.
 
 = 1.2.0 =
 Adds a settings page: customise the warning page text and list trusted domains that skip the warning.

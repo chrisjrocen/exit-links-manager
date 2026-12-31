@@ -4,7 +4,7 @@
  * Plugin Name: Exit Links Manager
  * Plugin URI: https://github.com/chrisjrocen/exit-links-manager
  * Description: Warn visitors before they leave your site. Automatically detects external links and displays a branded warning page.
- * Version: 1.2.0
+ * Version: 1.2.1
  * Author: Chris Ocen
  * Author URI: https://ocenchris.com
  * License: GPL v2 or later
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EXIT_LINKS_MANAGER_VERSION', '1.2.0' );
+define( 'EXIT_LINKS_MANAGER_VERSION', '1.2.1' );
 define( 'EXIT_LINKS_MANAGER_PLUGIN_FILE', __FILE__ );
 define( 'EXIT_LINKS_MANAGER_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EXIT_LINKS_MANAGER_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
